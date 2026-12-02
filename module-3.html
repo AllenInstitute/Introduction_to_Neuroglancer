@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Module 3: Error Correction — Splitting False Mergers – Introduction to Neuroglancer</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/kbd/kbd.js"></script>
+<link href="site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Introduction to Neuroglancer</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./module-1.html"> 
+<span class="menu-text">Module 1</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./module-2.html"> 
+<span class="menu-text">Module 2</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./module-3.html" aria-current="page"> 
+<span class="menu-text">Module 3</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./neuroglancer-guide/neuroglancer-guide.html"> 
+<span class="menu-text">Neuroglancer Guide</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <div class="dropdown">
+      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label=""><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/AllenInstitute/Introduction_to_Neuroglancer">
+            Source Code
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/AllenInstitute/Introduction_to_Neuroglancer/issues">
+            Report a Bug
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#learning-goals" id="toc-learning-goals" class="nav-link" data-scroll-target="#learning-goals">Learning Goals</a></li>
+  <li><a href="#background-and-introduction" id="toc-background-and-introduction" class="nav-link" data-scroll-target="#background-and-introduction">Background and Introduction</a></li>
+  <li><a href="#neuroglancer-login" id="toc-neuroglancer-login" class="nav-link" data-scroll-target="#neuroglancer-login">Neuroglancer Login</a>
+  <ul class="collapse">
+  <li><a href="#d3d-navigation-summary" id="toc-d3d-navigation-summary" class="nav-link" data-scroll-target="#d3d-navigation-summary">1. 2D/3D Navigation Summary</a></li>
+  <li><a href="#proofreading-with-keyboard-controls" id="toc-proofreading-with-keyboard-controls" class="nav-link" data-scroll-target="#proofreading-with-keyboard-controls">2. Proofreading with Keyboard Controls</a></li>
+  <li><a href="#annotations" id="toc-annotations" class="nav-link" data-scroll-target="#annotations">3. Annotations</a></li>
+  <li><a href="#find-path-tool" id="toc-find-path-tool" class="nav-link" data-scroll-target="#find-path-tool">4. Find Path Tool</a></li>
+  <li><a href="#splitting-tool" id="toc-splitting-tool" class="nav-link" data-scroll-target="#splitting-tool">5. Splitting Tool</a></li>
+  <li><a href="#voxel-perfect-isnt-required" id="toc-voxel-perfect-isnt-required" class="nav-link" data-scroll-target="#voxel-perfect-isnt-required">6. Voxel-Perfect Isn’t Required</a></li>
+  <li><a href="#mesh-bounding-box" id="toc-mesh-bounding-box" class="nav-link" data-scroll-target="#mesh-bounding-box">7. Mesh Bounding Box</a></li>
+  </ul></li>
+  <li><a href="#helpful-tips-faq" id="toc-helpful-tips-faq" class="nav-link" data-scroll-target="#helpful-tips-faq">Helpful Tips / FAQ</a></li>
+  <li><a href="#additional-resources" id="toc-additional-resources" class="nav-link" data-scroll-target="#additional-resources">Additional Resources</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Module 3: Error Correction — Splitting False Mergers</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- TODO: replace with module banner image -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/module-2/false_merger_banner.png" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>In this error correction module, students learn how to identify and fix one of the most common errors in automated neuron reconstructions: the <strong>false merger</strong>, where two or more separate cells (or fragments of cells) have been incorrectly joined into a single segment.</p>
+<p>Here we will learn how to fix these errors by navigating the 2D electron microscopy (EM) images and 3D meshes in Neuroglancer, place annotations, use the Find Path tool to trace the connection between two points, and use the Split tool to separate falsely merged segments.</p>
+</section>
+<section id="learning-goals" class="level2">
+<h2 class="anchored" data-anchor-id="learning-goals">Learning Goals</h2>
+<ul>
+<li>Navigate fluidly between the 2D EM cross-sections and the 3D mesh view in Neuroglancer</li>
+<li>Place and manage point annotations to mark locations of interest</li>
+<li>Use the Find Path tool to locate where a false merger occurs</li>
+<li>Use the Split tool to separate falsely merged segments</li>
+<li>Use the mesh bounding box to focus on a local region of a large segment</li>
+</ul>
+</section>
+<section id="background-and-introduction" class="level2">
+<h2 class="anchored" data-anchor-id="background-and-introduction">Background and Introduction</h2>
+<p>Many connectome datasets are reconstructed automatically by machine learning algorithms that trace each cell through thousands of serial EM images. While these algorithms are remarkably accurate, they are not perfect. Two kinds of errors are common:</p>
+<ul>
+<li><strong>False mergers</strong> – two separate objects (e.g., an axon from one cell and a dendrite from another) are incorrectly combined into a single segment.</li>
+<li><strong>False splits</strong> – a single object is incorrectly broken into two or more separate segments.</li>
+</ul>
+<p>The process of finding and fixing these errors by hand is called <strong>proofreading</strong>. In this module we focus on <strong>false mergers</strong> and how to correct them by <strong>splitting</strong>.</p>
+<!-- TODO: replace with an example figure of a false merger (e.g., an axon crossing a dendrite) -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/module-2/false_merger_example.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 1. Example of a false merger. Two different neurons have been joined where their processes come into close contact.</figcaption>
+</figure>
+</div>
+<p>In these datasets, every segment is built from many small pieces called <strong>supervoxels</strong>. When you perform a split, you are telling the proofreading system (CAVE) which supervoxels belong on each side of the cut. The system then calculates the best place to separate the segment for you.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Spelunker
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In this module we will be using <strong>Spelunker</strong>, the version of Neuroglancer used for proofreading and annotating large EM datasets with CAVE.</p>
+</div>
+</div>
+</section>
+<section id="neuroglancer-login" class="level2">
+<h2 class="anchored" data-anchor-id="neuroglancer-login">Neuroglancer Login</h2>
+<p>Proofreading is gated behind authentication permissions. In order to whitelist you, we need you to first register your account with the datastack.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For this module, we will use V1DD. Click here:</p>
+<blockquote class="blockquote">
+<p><a href="https://global.em.brain.allentech.org/info/datastack/v1dd" class="uri">https://global.em.brain.allentech.org/info/datastack/v1dd</a></p>
+</blockquote>
+<p>You will be prompted for a login. <strong>You may use any Google account</strong>, but make note of what account you use. Let your workshop prompter know when you have done so. They will add your account. Refresh the page above until you have access.</p>
+<p>You only need to be granted access once per account</p>
+</div>
+</div>
+<p>Access Neuroglancer by clicking on the following link:</p>
+<blockquote class="blockquote">
+<p><a href="https://spelunker.cave-explorer.org/#!middleauth+https://global.daf-apis.com/nglstate/api/v1/4770827438915584" class="uri">https://spelunker.cave-explorer.org/#!middleauth+https://global.daf-apis.com/nglstate/api/v1/4770827438915584</a></p>
+</blockquote>
+<p>You may be prompted for login again, maybe even twice. This is because it is activating both V1DD auth and global.daf-apis auth for the link shortener.</p>
+<p>Having gotten through the login gauntlet, you should see the following screen:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/proofreading-module/v1dd_neuroglancer_ui.png" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<p>The left panel shows the 2D EM images (the black and white cross-sections of cells), and the right panel shows the 3D meshes of the selected segments. You will mainly be working in the segmentation layer.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You can toggle layers on and off by pressing the <strong>number key</strong> associated with that layer. For example, press <kbd title="2" aria-hidden="true">2</kbd><span class="visually-hidden">2</span> to toggle layer 2.</p>
+</div>
+</div>
+<section id="d3d-navigation-summary" class="level3">
+<h3 class="anchored" data-anchor-id="d3d-navigation-summary">1. 2D/3D Navigation Summary</h3>
+<p>In Module 1 you navigated mostly in the 3D view. When proofreading, you will constantly move back and forth between the 3D meshes (to spot errors) and the 2D EM images (to confirm them). Here is a summary of the controls you will need.</p>
+<section id="select-a-neuron" class="level4">
+<h4 class="anchored" data-anchor-id="select-a-neuron">Select a neuron</h4>
+<p>To begin, you will have a view with a segment highlighted. Remember you can <kbd title="Double-Click" aria-hidden="true">Double-Click</kbd><span class="visually-hidden">Double-Click</span> on any cell in the 2D EM view to add it. <kbd title="Double-Click" aria-hidden="true">Double-Click</kbd><span class="visually-hidden">Double-Click</span> on the cell again in either the 2D or 3D view to hide it.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="neuroglancer-guide/media/text_2d_select_deselect.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Double clicking a cell selects it; double clicking again deselects it."></p>
+</figure>
+</div>
+</section>
+<section id="move-through-3d-space" class="level4">
+<h4 class="anchored" data-anchor-id="move-through-3d-space">Move through 3D space</h4>
+<p>When your mouse is hovered over the 3D panel, use these controls to manipulate the 3D model:</p>
+<div class="grid mb-4">
+<div class="g-col-12 g-col-md-7">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="neuroglancer-guide/media/text_3d_right_click_jump.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Right clicking an object centers it in every panel."></p>
+</figure>
+</div>
+</div>
+<div class="g-col-12 g-col-md-5">
+<p><strong>Center</strong> — <kbd title="mac: Two-finger Click, windows: Right-Click" aria-hidden="true" data-mac="Two-finger Click" data-windows="Right-Click"></kbd><span class="visually-hidden"></span> on a mesh to move the view center to that point (this also moves the 2D view to the same location)</p>
+</div>
+</div>
+<div class="grid mb-4">
+<div class="g-col-12 g-col-md-7">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="neuroglancer-guide/media/text_3d_left_click_drag.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Left click and drag rotates the 3D view around the centered point."></p>
+</figure>
+</div>
+</div>
+<div class="g-col-12 g-col-md-5">
+<p><strong>Rotate</strong> — <kbd title="Left-Click" aria-hidden="true">Left-Click</kbd><span class="visually-hidden">Left-Click</span> + drag.</p>
+</div>
+</div>
+<div class="grid mb-4">
+<div class="g-col-12 g-col-md-7">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="neuroglancer-guide/media/text_3d_shift_click_pan.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Shift plus left click and drag pans the 3D view."></p>
+</figure>
+</div>
+</div>
+<div class="g-col-12 g-col-md-5">
+<p><strong>Pan</strong> — <kbd title="Shift" aria-hidden="true">Shift</kbd><span class="visually-hidden">Shift</span> + <kbd title="Left-Click" aria-hidden="true">Left-Click</kbd><span class="visually-hidden">Left-Click</span> + drag.</p>
+</div>
+</div>
+<div class="grid mb-4">
+<div class="g-col-12 g-col-md-7">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="neuroglancer-guide/media/text_3d_scroll_zoom.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Hovering over the 3D panel and Ctrl plus scroll zooms."></p>
+</figure>
+</div>
+</div>
+<div class="g-col-12 g-col-md-5">
+<p><strong>Zoom</strong> — <kbd title="Ctrl-Scroll" aria-hidden="true">Ctrl-Scroll</kbd><span class="visually-hidden">Ctrl-Scroll</span>. while hovering over the 3D panel. Also <kbd title="Ctrl+" aria-hidden="true">Ctrl+</kbd><span class="visually-hidden">Ctrl+</span> and <kbd title="Ctrl-" aria-hidden="true">Ctrl-</kbd><span class="visually-hidden">Ctrl-</span>.(hold <kbd title="Ctrl" aria-hidden="true">Ctrl</kbd><span class="visually-hidden">Ctrl</span> while scrolling to zoom in larger increments)</p>
+</div>
+</div>
+</section>
+<section id="move-through-2d-space" class="level4">
+<h4 class="anchored" data-anchor-id="move-through-2d-space">Move through 2D space</h4>
+<p>When working with the 2D EM images, the following controls will help you maneuver across and through slices:</p>
+<div class="grid mb-4">
+<div class="g-col-12 g-col-md-7">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="neuroglancer-guide/media/text_2d_right_click_jump.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Right clicking centers the clicked point in every panel."></p>
+</figure>
+</div>
+</div>
+<div class="g-col-12 g-col-md-5">
+<p><strong>Center</strong> — <kbd title="mac: Two-finger Click, windows: Right-Click" aria-hidden="true" data-mac="Two-finger Click" data-windows="Right-Click"></kbd><span class="visually-hidden"></span> on a point to center the view there (this also moves the 3D view to the same location)</p>
+</div>
+</div>
+<div class="grid mb-4">
+<div class="g-col-12 g-col-md-7">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="neuroglancer-guide/media/text_2d_scroll_zoom_1.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Hovering over the image panel and Ctrl plus scroll zooms."></p>
+</figure>
+</div>
+</div>
+<div class="g-col-12 g-col-md-5">
+<p><strong>Zoom</strong> — <kbd title="Ctrl-Scroll" aria-hidden="true">Ctrl-Scroll</kbd><span class="visually-hidden">Ctrl-Scroll</span> while hovering over the 2D panel. Also <kbd title="Ctrl+" aria-hidden="true">Ctrl+</kbd><span class="visually-hidden">Ctrl+</span> and <kbd title="Ctrl-" aria-hidden="true">Ctrl-</kbd><span class="visually-hidden">Ctrl-</span>. Note: 2D and 3D have unyoked zooms, and are typically very different.</p>
+</div>
+</div>
+<div class="grid mb-4">
+<div class="g-col-12 g-col-md-7">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="neuroglancer-guide/media/text_2d_left_click_pan.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Click and drag pans the 2D EM image."></p>
+</figure>
+</div>
+</div>
+<div class="g-col-12 g-col-md-5">
+<p><strong>Pan</strong> — <kbd title="Left-Click" aria-hidden="true">Left-Click</kbd><span class="visually-hidden">Left-Click</span> + drag.</p>
+</div>
+</div>
+<!-- TODO: add gif (source: blog.pyr.ai scroll2d-1.gif) -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/module-2/scroll_2d.gif" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<p><strong>Scroll through slices</strong> – use the <kbd title="scroll-wheel" aria-hidden="true">scroll-wheel</kbd><span class="visually-hidden">scroll-wheel</span> to move up and down through the stack of EM images (you can also use the <kbd title="," aria-hidden="true">,</kbd><span class="visually-hidden">,</span> and <kbd title="." aria-hidden="true">.</kbd><span class="visually-hidden">.</span> keys to move one slice at a time)</p>
+<!-- TODO: verify the bindings above against the blog gifs -->
+<div class="task">
+<p>Using the controls above, find a location where the 3D mesh of your neuron looks suspicious (for example, where an axon appears to suddenly join a dendrite). Center the view on that location and inspect the EM images by scrolling through the slices. Describe what you see.</p>
+</div>
+</section>
+</section>
+<section id="proofreading-with-keyboard-controls" class="level3">
+<h3 class="anchored" data-anchor-id="proofreading-with-keyboard-controls">2. Proofreading with Keyboard Controls</h3>
+<p>Now that you are familiar with the interface, it’s time to start fixing cells! In Spelunker, proofreading actions are mainly performed using key presses.</p>
+<!-- TODO: add image (source: blog.pyr.ai important-keyboard-shortcuts.png) -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/module-2/important_keyboard_shortcuts.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 2. Important keyboard shortcuts for proofreading in Spelunker.</figcaption>
+</figure>
+</div>
+<p>A menu that appears as a <strong>footer</strong> at the bottom of your screen will indicate which action is currently active.</p>
+<!-- TODO: add image (source: blog.pyr.ai Screen-Shot-2023-12-14-at-3.09.45-PM-1024x71-1.png) -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/module-2/split_footer.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 3. Example footer menu when Split (<kbd title="C" aria-hidden="true">C</kbd><span class="visually-hidden">C</span>) is active.</figcaption>
+</figure>
+</div>
+<p>To exit from one of these modes, press the engagement key (such as <kbd title="C" aria-hidden="true">C</kbd><span class="visually-hidden">C</span> for Split) a second time.</p>
+</section>
+<section id="annotations" class="level3">
+<h3 class="anchored" data-anchor-id="annotations">3. Annotations</h3>
+<p>Annotations have many use cases and are often used to keep track of your work, or to share information between proofreaders. For example, you might place a point on each location where you suspect a false merger so that you can come back to it later.</p>
+<p>To place a point annotation:</p>
+<ol type="1">
+<li>Select (or create) an annotation layer by <kbd title="Right-Click" aria-hidden="true">Right-Click</kbd><span class="visually-hidden">Right-Click</span> on the layer tab. If you do not have an annotations tab, <kbd title="Right-Click" aria-hidden="true">Right-Click</kbd><span class="visually-hidden">Right-Click</span> on the + in the layer tabs.</li>
+<li>In the <strong>Annotations</strong> tab of the right-hand panel, click the point tool.</li>
+<li><kbd title="Ctrl-Left-Click" aria-hidden="true">Ctrl-Left-Click</kbd><span class="visually-hidden">Ctrl-Left-Click</span> in the 2D or 3D view to place a point.</li>
+</ol>
+<p>Each annotation will appear in the list in the right-hand panel. Clicking on an annotation in the list will move the view to that location. You can also add a description to an annotation to make notes for yourself or other proofreaders.</p>
+<!-- TODO: add image (source: blog.pyr.ai annotations-bigger-1-1024x581-1.png) -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/module-2/annotations.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 4. Placing and managing annotations in Spelunker.</figcaption>
+</figure>
+</div>
+<!-- TODO: add gif of placing a point annotation with ctrl+click -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/module-2/annotation_ctrl_click.gif" class="img-fluid quarto-figure quarto-figure-center figure-img"></p>
+</figure>
+</div>
+<div class="task">
+<p>If you are unsure about a split, place a point annotation at each location where you think a false merger may have occurred on your neuron. Add a short description to each annotation explaining why you think it is an error. To get another pair of eyes on it, send that view (by using the Share button in the upper right) to one of the TAs.</p>
+</div>
+</section>
+<section id="find-path-tool" class="level3">
+<h3 class="anchored" data-anchor-id="find-path-tool">4. Find Path Tool</h3>
+<p>The <strong>Find Path</strong> function allows you to locate a connective path between any two points placed along your cell. This can be very useful when trying to navigate through a large cell, or to locate the origin point of a merger. For example, if an object has two cell bodies you can place on point on each cell body. In examples that are a less obvious, you cam place one point on the cell body of your neuron and a second point on a branch that you think belongs to a different cell. In either case, the path will show you exactly where the two are connected.</p>
+<p>To use Find Path:</p>
+<ol type="1">
+<li>Activate the tools with keyboard <kbd title="F" aria-hidden="true">F</kbd><span class="visually-hidden">F</span></li>
+<li><kbd title="Ctrl-Left-Click" aria-hidden="true">Ctrl-Left-Click</kbd><span class="visually-hidden">Ctrl-Left-Click</span> to place a <strong>source</strong> point on the segment.</li>
+<li><kbd title="Ctrl-Left-Click" aria-hidden="true">Ctrl-Left-Click</kbd><span class="visually-hidden">Ctrl-Left-Click</span> to place a <strong>target</strong> point on the same segment.</li>
+<li><kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span> to <strong>Find Path</strong>. A line will be drawn along the shortest path through the segment between the two points.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/proofreading-module/find_path_1.gif" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Find path between two points."></p>
+</figure>
+</div>
+<p>When find path tool is active, you will see this status along the bottom right:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/proofreading-module/find_path_ui.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Find path ui with instructions"></p>
+</figure>
+</div>
+<p>from which you can either click “Submit” instead of <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span> to trace the path, or “Clear” to remove the selected points and restart. Toggling <kbd title="F" aria-hidden="true">F</kbd><span class="visually-hidden">F</span> again will remove the active status but <strong>leave the points</strong> until cleared.This allows you to activate another tool, such as the splitting tool, while the path remains visible.</p>
+<p>Follow the path in the 3D view and look for the point where it passes from one cell into another. Then, inspect this location in the 2D EM images to confirm that it is a false merger.</p>
+<div class="note">
+<p>In the case that there are multiple merge points between the two objects you are splitting, each time you make a split the Find Path tool will refresh to point you towards where the next false merge may be.</p>
+</div>
+</section>
+<section id="splitting-tool" class="level3">
+<h3 class="anchored" data-anchor-id="splitting-tool">5. Splitting Tool</h3>
+<p>Once you have found the false merge point, it is time to split the segments. To perform a split:</p>
+<ol type="1">
+<li>Press <kbd title="C" aria-hidden="true">C</kbd><span class="visually-hidden">C</span> to engage split mode (think C for “cut”). Similar to the find path tool, you should see a little tool bar show up in the lower left corner.</li>
+<li><strong>Red</strong> split points are automatically engaged. <kbd title="Ctrl-Left-Click" aria-hidden="true">Ctrl-Left-Click</kbd><span class="visually-hidden">Ctrl-Left-Click</span> to place them on the part of the segment you want to <strong>keep on one side</strong> of the split.</li>
+<li>Press <kbd title="G" aria-hidden="true">G</kbd><span class="visually-hidden">G</span> to toggle to <strong>blue</strong> split points. <kbd title="Ctrl-Left-Click" aria-hidden="true">Ctrl-Left-Click</kbd><span class="visually-hidden">Ctrl-Left-Click</span> to place them on the part of the segment you want on the <strong>other side</strong> of the split.</li>
+<li>Press <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span> to execute the split!</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/proofreading-module/dendrite_dendrite_split_1.gif" class="img-fluid figure-img" alt="Find path between two points."></p>
+<figcaption>Red and blue split points placed on either side of a false merge.</figcaption>
+</figure>
+</div>
+<p>After the split is complete, the red/blue annotation points will disappear and the segment will be given a new Segment ID. If that was the final merge point, you will see two objects on either side of the split, each with a unique Segment ID and a different color. If there are any remaining merge points, the object will have a different Segment ID than before but will still be one object (same color). Once you have successfully separated the object apart, check both segments in 3D to make sure the split happened where you expected.</p>
+<p>When splitting tool (also called “multicut”) is active, <strong>all other segments will temporarily disappear.</strong> You will see this status along the bottom right:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/proofreading-module/multicut_ui.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Multicut ui with instructions"></p>
+</figure>
+</div>
+<p>from which you can either click “Submit” instead of <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span>, “Swap” to change colors instead of <kbd title="G" aria-hidden="true">G</kbd><span class="visually-hidden">G</span>, or “Clear” to remove the selected points and restart. Toggling <kbd title="C" aria-hidden="true">C</kbd><span class="visually-hidden">C</span> again will remove the active status but <strong>leave the points</strong> until cleared.</p>
+<p>You can review and delete individual points from the Segmentation menu’s Graph tab:</p>
+<div class="quarto-figure quarto-figure-right">
+<figure class="figure">
+<p><img src="resources/proofreading-module/multicut_menu.png" class="img-fluid quarto-figure quarto-figure-right figure-img" alt="Multicut ui with instructions"></p>
+</figure>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“Multicut” here means you can lay down more than one point per color. Placing more than one point on each side can help the split algorithm find the right place to cut, especially when the merger is between two large objects.</p>
+<p>The tool only allows you 2 colors. If you want to split into more than 2 segments, you will have to perform multiple cuts.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Edits are permanent
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Splits made in a proofreading dataset are saved and shared with every other user so please double check your split points before pressing <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span>.</p>
+</div>
+</div>
+<p><br> <br></p>
+</section>
+<section id="voxel-perfect-isnt-required" class="level3">
+<h3 class="anchored" data-anchor-id="voxel-perfect-isnt-required">6. Voxel-Perfect Isn’t Required</h3>
+<div class="quarto-figure quarto-figure-right">
+<figure class="figure">
+<p><img src="resources/proofreading-module/voxel_imperfect.png" class="img-fluid figure-img" alt="voxels of the split operation"></p>
+<figcaption>The result of the split operation above. This is a successful split that separated these objects, even though some of the supervoxels are incorect. Notice the jagged pink between the cyan, where some cyan incorrectly stayed with the pink object.</figcaption>
+</figure>
+</div>
+<p>A common worry when splitting is that you must place your points precisely at the boundary between the two cells. <strong>This is not the case.</strong> Because the split algorithm works on the graph of supervoxels, it only needs to know which pieces belong on each side. It then computes the minimal cut between your red and blue points on its own.</p>
+<p>This means:</p>
+<ul>
+<li>Your points only need to be clearly on the correct side of the merger – they do not need to be right at the junction.</li>
+<li>Points placed a short distance away from the merger, on clearly identifiable parts of each cell, often give better results than points squeezed up against the junction.</li>
+<li>If a split does not come out as expected, you can refine it by adding more points and trying again.</li>
+<li>Because voxels are organized into supervoxels (think of them as clusters of voxels), if the split has a few voxels that cross your intended split boundary, that is ok. No need to refine it since you cannot split a supervoxel.</li>
+</ul>
+<!-- TODO: add side-by-side figure comparing points placed far from vs. right at the merger, both giving the same result -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/module-2/voxel_perfect_comparison.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 7. Split points placed far from the merger (left) and close to the merger (right) produce the same split.</figcaption>
+</figure>
+</div>
+</section>
+<section id="mesh-bounding-box" class="level3">
+<h3 class="anchored" data-anchor-id="mesh-bounding-box">7. Mesh Bounding Box</h3>
+<p>Neurons that are falsely merged with many other objects can become very large, making the 3D view slow and cluttered. To focus on the area you are working on, you can limit the meshes so that only the portion inside a bounding box around your current location is displayed.</p>
+<!-- TODO: verify the name and location of the mesh bounding box setting in Spelunker -->
+<ol type="1">
+<li>Select the segmentation layer and open the <strong>Render</strong> tab in the right-hand panel.</li>
+<li>Enable the option to restrict meshes to a bounding box and set its size.</li>
+<li>Move around the volume – only the parts of the meshes inside the box around the view center will be shown.</li>
+</ol>
+<!-- TODO: add gif/image of the mesh bounding box -->
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="resources/module-2/mesh_bounding_box.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 8. Restricting the mesh display to a bounding box around the current location.</figcaption>
+</figure>
+</div>
+<p>Remember to turn this option off when you want to view the entire neuron again.</p>
+</section>
+</section>
+<section id="helpful-tips-faq" class="level2">
+<h2 class="anchored" data-anchor-id="helpful-tips-faq">Helpful Tips / FAQ</h2>
+<div id="render" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>My segment won’t load or shows a red error message.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Make sure you have accepted the Terms of Service (<a href="https://global.daf-apis.com/sticky_auth/api/v1/tos/2/accept" class="uri">https://global.daf-apis.com/sticky_auth/api/v1/tos/2/accept</a>) and then hard refresh your Neuroglancer window. If the problem persists, call your instructor/TA.</p>
+</div>
+</div>
+</div>
+<div id="modes" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>I’m stuck in split mode (or another mode).
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Look at the footer at the bottom of the screen to see which mode is active, and press the same key again (e.g., <kbd title="C" aria-hidden="true">C</kbd><span class="visually-hidden">C</span>) to exit.</p>
+</div>
+</div>
+</div>
+<div id="splitting" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>My split didn’t cut where I expected.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>You cannot undo the split but you can add more red and blue points on clearly identifiable parts of each cell. Remember that the points do not need to be voxel-perfect.</p>
+</div>
+</div>
+</div>
+<div id="slow" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The 3D view is slow or cluttered.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Hide segments you aren’t working on, or use the mesh bounding box to show only the region around your current location.</p>
+</div>
+</div>
+</div>
+<div id="no-split" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>My Segment ID changed after I made an edit but it is still one object.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>This can happen! If the Segment ID has changed that means that the split you attempted to make was successful. But it is likely that these two objects are merged elsewhere. Use the Find Path tool to find where the next merge might be; if already active, it should update on its own.</p>
+<p>Note that if you were using the Mesh Bounding Box you will want to broaden the few since the next merge may be outside the current view.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="additional-resources" class="level2">
+<h2 class="anchored" data-anchor-id="additional-resources">Additional Resources</h2>
+<ul>
+<li><a href="https://blog.pyr.ai/2024/12/20/proofreading-101-climb-into-spelunker/">Proofreading 101: Climb into Spelunker</a></li>
+<li><a href="https://www.microns-explorer.org/cortical-mm3">MICrONS-Explorer.org</a></li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<!-- Client-side student answers (serverless): persists to localStorage and
+
+     offers a floating Download / Copy panel. Nothing leaves the browser.
+
+
+
+     Authoring forms handled:
+
+       1.  shortcode -> <textarea class="answer-field">
+
+       2. Write-in tables          -> blank <td> cells become inputs. No markup
+
+          change needed. A cell that holds an element (e.g. an icon image) is
+
+          never treated as a blank, so icon/reference tables are left intact.
+
+          A column becomes a DROPDOWN if its header/label cell
+
+          ends with a brace list of options, separated by ";" or "|", e.g.
+
+              **Cell Body Layer** {Layer 1;Layer 2/3;Layer 4;Layer 5;Layer 6}
+
+          (";" needs no escaping in a table cell; if you use "|", escape it as \|
+
+          in a .qmd — in an .ipynb prefer ";" to avoid JSON backslash escaping.)
+
+
+
+     Export (Download all / Copy this page) rebuilds each answer table as a
+
+     Markdown table with the student's entries filled in, so it maps 1:1 back to
+
+     what they saw on the page. Wired site-wide via include-after-body (HTML only). -->
+
+<div id="answers-panel" class="answers-panel no-print" hidden="">
+
+  <span class="answers-panel-label">My answers</span>
+
+  <button type="button" id="answers-download" class="answers-btn">⬇ Download all</button>
+
+  <button type="button" id="answers-copy" class="answers-btn">⧉ Copy this page</button>
+
+  <span id="answers-status" class="answers-status" aria-live="polite"></span>
+
+</div>
+
+<script>
+
+(function () {
+
+  "use strict";
+
+  var NS = "introng:";                   // value keys:  introng:<path>::<id>
+
+  var META = "introng:meta:";            // structure:   introng:meta:<path>
+
+  var pageKey = location.pathname;
+
+  var pageTitle = (document.title || pageKey)
+
+    .replace(/\s*[–—|-]\s*Introduction to Neuroglancer.*$/i, "").trim() || pageKey;
+
+
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function keyFor(id) { return NS + pageKey + "::" + id; }
+
+  function esc(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").replace(/\|/g, "\\|").trim(); }
+
+
+
+  var fields = [];        // {el, id, prompt} — everything autosaved/restored
+
+  var liveTables = [];    // current page, DOM-resolved: {title, headers, rows:[[cell]]}
+
+  var liveTextareas = []; // current page: {el, prompt}
+
+
+
+  function wireSave(el, id, prompt) {
+
+    function save() { lsSet(keyFor(id), JSON.stringify({ v: el.value, p: prompt, page: pageKey, title: pageTitle })); }
+
+    el.addEventListener("input", save);
+
+    el.addEventListener("change", save);
+
+  }
+
+
+
+  // ---- 1. Textarea widgets from  ------------------------------
+
+  Array.prototype.slice.call(document.querySelectorAll(".answer-field")).forEach(function (el) {
+
+    var promptEl = el.previousElementSibling;
+
+    var prompt = promptEl ? promptEl.textContent.trim() : el.getAttribute("data-answer-id");
+
+    fields.push({ el: el, id: el.getAttribute("data-answer-id"), prompt: prompt });
+
+    liveTextareas.push({ el: el, prompt: prompt });
+
+  });
+
+
+
+  // ---- 2. Write-in tables ---------------------------------------------------
+
+  function nearestHeading(node) {
+
+    var cur = node;
+
+    while (cur && cur !== document.body) {
+
+      var sib = cur.previousElementSibling;
+
+      while (sib) {
+
+        if (/^H[1-6]$/.test(sib.tagName)) { return sib.textContent.trim(); }
+
+        var h = sib.querySelector && sib.querySelector("h1,h2,h3,h4,h5,h6");
+
+        if (h) { return h.textContent.trim(); }
+
+        sib = sib.previousElementSibling;
+
+      }
+
+      cur = cur.parentNode;
+
+    }
+
+    return "";
+
+  }
+
+
+
+  var main = document.querySelector("main") || document.body;
+
+  var tIdx = 0;
+
+  Array.prototype.slice.call(main.querySelectorAll("table")).forEach(function (table) {
+
+    var bodyRows = Array.prototype.slice.call(table.querySelectorAll("tbody tr"));
+
+    if (!bodyRows.length) { return; }
+
+    var hasBlank = bodyRows.some(function (tr) {
+
+      return Array.prototype.slice.call(tr.children).some(function (td) {
+
+        return td.tagName === "TD" && !td.textContent.trim() && !td.querySelector("*");
+
+      });
+
+    });
+
+    if (!hasBlank) { return; }                      // not an answer table
+
+
+
+    // Label row = real <thead> if it has text, else the first body row.
+
+    var headCells = Array.prototype.slice.call(table.querySelectorAll("thead th, thead td"));
+
+    var usedThead = headCells.map(function (c) { return c.textContent.trim(); }).join("") !== "";
+
+    var labelCells = usedThead ? headCells : Array.prototype.slice.call(bodyRows[0].children);
+
+    var dataRows = usedThead ? bodyRows : bodyRows.slice(1);
+
+
+
+    // Parse "{a;b;c}" (or "a|b|c") option lists out of each label cell; strip from display.
+
+    var colOptions = labelCells.map(function (cell) {
+
+      var m = /\{([^}]*)\}\s*$/.exec(cell.textContent);
+
+      if (!m) { return null; }
+
+      cell.innerHTML = cell.innerHTML.replace(/\s*\{[^}]*\}\s*$/, "");
+
+      return m[1].split(/[;|]/).map(function (s) { return s.trim(); }).filter(Boolean);
+
+    });
+
+    var headers = labelCells.map(function (c) { return c.textContent.trim(); });
+
+    var section = nearestHeading(table);
+
+    var myIdx = tIdx++;
+
+
+
+    var liveRows = [];
+
+    dataRows.forEach(function (tr, ri) {
+
+      var rowCells = [];
+
+      var rowLabel = tr.children[0] ? tr.children[0].textContent.trim() : "";
+
+      Array.prototype.slice.call(tr.children).forEach(function (td, ci) {
+
+        if (td.tagName !== "TD" || td.textContent.trim() || td.querySelector("*")) {
+
+          rowCells.push({ text: td.textContent.trim() });
+
+          return;
+
+        }
+
+        var id = "t" + myIdx + "r" + ri + "c" + ci;
+
+        var prompt = (section ? section + " — " : "") + (headers[ci] || "col " + (ci + 1)) +
+
+                     (rowLabel && ci > 0 ? " (" + rowLabel + ")" : "");
+
+        var el;
+
+        if (colOptions[ci]) {
+
+          el = document.createElement("select");
+
+          var blank = document.createElement("option");
+
+          blank.value = ""; blank.textContent = "—"; el.appendChild(blank);
+
+          colOptions[ci].forEach(function (o) {
+
+            var op = document.createElement("option"); op.value = o; op.textContent = o; el.appendChild(op);
+
+          });
+
+        } else {
+
+          el = document.createElement("input"); el.type = "text";
+
+        }
+
+        el.className = "answer-cell";
+
+        el.setAttribute("data-answer-id", id);
+
+        el.setAttribute("aria-label", prompt);
+
+        td.textContent = "";
+
+        td.appendChild(el);
+
+        fields.push({ el: el, id: id, prompt: prompt });
+
+        rowCells.push({ el: el });
+
+      });
+
+      liveRows.push(rowCells);
+
+    });
+
+    liveTables.push({ title: section, headers: headers, rows: liveRows });
+
+  });
+
+
+
+  var panel = document.getElementById("answers-panel");
+
+  if (!fields.length) { return; }
+
+  if (panel) { panel.hidden = false; }
+
+
+
+  // ---- restore saved values + wire autosave; write page structure to storage -
+
+  fields.forEach(function (f) {
+
+    var raw = lsGet(keyFor(f.id));
+
+    if (raw) {
+
+      try { var o = JSON.parse(raw); if (o && typeof o.v === "string") { f.el.value = o.v; } }
+
+      catch (e) { f.el.value = raw; }
+
+    }
+
+    wireSave(f.el, f.id, f.prompt);
+
+  });
+
+
+
+  // Serializable structure so "Download all" can rebuild tables for any visited page.
+
+  lsSet(META + pageKey, JSON.stringify({
+
+    title: pageTitle,
+
+    tables: liveTables.map(function (t) {
+
+      return {
+
+        title: t.title, headers: t.headers,
+
+        rows: t.rows.map(function (r) {
+
+          return r.map(function (c) { return c.el ? { i: c.el.getAttribute("data-answer-id") } : { s: c.text }; });
+
+        })
+
+      };
+
+    }),
+
+    textareas: liveTextareas.map(function (t) { return { id: t.el.getAttribute("data-answer-id"), prompt: t.prompt }; })
+
+  }));
+
+
+
+  // ---- export ----------------------------------------------------------------
+
+  function valFor(path, id) {
+
+    try { var r = lsGet(NS + path + "::" + id); if (!r) { return ""; } var o = JSON.parse(r); return (o && o.v) || ""; }
+
+    catch (e) { return ""; }
+
+  }
+
+  function tableMd(headers, rows) {                  // rows: array of resolved strings
+
+    var out = [];
+
+    out.push("| " + headers.map(esc).join(" | ") + " |");
+
+    out.push("|" + headers.map(function () { return " --- "; }).join("|") + "|");
+
+    rows.forEach(function (r) { out.push("| " + r.map(esc).join(" | ") + " |"); });
+
+    out.push("");
+
+    return out;
+
+  }
+
+  function heading(out, title, state) {              // print "### title" only when it changes
+
+    if (title && title !== state.last) { out.push("### " + title, ""); state.last = title; }
+
+  }
+
+
+
+  // Current page straight from the DOM (works even if storage is blocked).
+
+  function currentPageMd() {
+
+    var out = ["## " + pageTitle, ""], state = { last: "" };
+
+    liveTables.forEach(function (t) {
+
+      heading(out, t.title, state);
+
+      var rows = t.rows.map(function (r) { return r.map(function (c) { return c.el ? c.el.value : c.text; }); });
+
+      out = out.concat(tableMd(t.headers, rows));
+
+    });
+
+    liveTextareas.forEach(function (t) { if (t.el.value.trim()) { out.push("**" + t.prompt + "**", "", t.el.value, ""); } });
+
+    return out;
+
+  }
+
+
+
+  // Any page, rebuilt from its stored structure + values.
+
+  function storedPageMd(path, title) {
+
+    var m; try { m = JSON.parse(lsGet(META + path)); } catch (e) { m = null; }
+
+    var out = ["## " + title, ""], state = { last: "" };
+
+    if (!m) { return out; }
+
+    (m.tables || []).forEach(function (tb) {
+
+      heading(out, tb.title, state);
+
+      var rows = tb.rows.map(function (r) { return r.map(function (c) { return c.s != null ? c.s : valFor(path, c.i); }); });
+
+      out = out.concat(tableMd(tb.headers, rows));
+
+    });
+
+    (m.textareas || []).forEach(function (t) { var v = valFor(path, t.id); if (v && v.trim()) { out.push("**" + t.prompt + "**", "", v, ""); } });
+
+    return out;
+
+  }
+
+
+
+  function pagesWithData() {
+
+    var set = {};
+
+    try {
+
+      for (var i = 0; i < localStorage.length; i++) {
+
+        var k = localStorage.key(i);
+
+        if (k.indexOf(META) === 0 || k.indexOf(NS) !== 0) { continue; }
+
+        var rest = k.slice(NS.length), at = rest.indexOf("::");
+
+        if (at < 0) { continue; }
+
+        var o; try { o = JSON.parse(localStorage.getItem(k)); } catch (e) { continue; }
+
+        if (!o || !o.v || !o.v.trim()) { continue; }
+
+        set[rest.slice(0, at)] = o.title || rest.slice(0, at);
+
+      }
+
+    } catch (e) {}
+
+    return set;
+
+  }
+
+
+
+  function header() { return ["# Introduction to Neuroglancer — my answers", "", "_Exported " + new Date().toLocaleString() + "_", ""]; }
+
+
+
+  function downloadAllMd() {
+
+    var pages = pagesWithData(), paths = Object.keys(pages);
+
+    var out = header();
+
+    if (!paths.length) { return out.join("\n") + "\n\n(No answers recorded yet.)\n"; }
+
+    paths.sort().forEach(function (p) {
+
+      out = out.concat(p === pageKey ? currentPageMd() : storedPageMd(p, pages[p]));
+
+    });
+
+    return out.join("\n") + "\n";
+
+  }
+
+
+
+  function flash(msg) {
+
+    var s = document.getElementById("answers-status");
+
+    if (!s) { return; }
+
+    s.textContent = msg;
+
+    setTimeout(function () { s.textContent = ""; }, 2500);
+
+  }
+
+  function download(text) {
+
+    var blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+
+    a.href = url; a.download = "introduction-to-neuroglancer-answers-" + new Date().toISOString().slice(0, 10) + ".md";
+
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+  }
+
+
+
+  var dl = document.getElementById("answers-download");
+
+  if (dl) { dl.addEventListener("click", function () { download(downloadAllMd()); flash("Downloaded ✓"); }); }
+
+
+
+  var cp = document.getElementById("answers-copy");
+
+  if (cp) {
+
+    cp.addEventListener("click", function () {
+
+      var text = header().concat(currentPageMd()).join("\n") + "\n";
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+
+        navigator.clipboard.writeText(text).then(function () { flash("Copied this page ✓"); }, function () { flash("Copy failed — use Download"); });
+
+      } else { flash("Copy unsupported — use Download"); }
+
+    });
+
+  }
+
+})();
+
+</script>
+
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/AllenInstitute\.github\.io\/Introduction_to_Neuroglancer\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
